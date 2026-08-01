@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>남해 가족여행 2박 3일</title>
+<style>
+  :root{
+    --paper:#F3EEE2;
+    --paper-alt:#ECE5D4;
+    --ink:#1E2B2E;
+    --ink-soft:#5B6660;
+    --line:#D8CFB8;
+    --card:#FFFFFF;
+    --day1:#E0872B; /* 1일차 - 앰버 */
+    --day1-soft:#F6E3C6;
+    --day2:#1D7A7A; /* 2일차 - 틸 */
+    --day2-soft:#D7E8E6;
+    --day3:#6B8E4E; /* 3일차 - 모스그린 */
+    --day3-soft:#E1E9D4;
+    --sea:#12414A;
+    --sea-light:#1E5C64;
+    --land:#DCD3B0;
+    --land-edge:#8B7355;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
+    line-height:1.5;
+  }
+  h1,h2,h3{
+    font-family:'Nanum Myeongjo','Noto Serif KR','Batang',serif;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+
+  header{
+    padding:28px 32px 20px;
+    border-bottom:1px solid var(--line);
+    background:var(--paper-alt);
+  }
+  header h1{
+    font-size:26px;
+    font-weight:700;
+  }
+  header .sub{
+    margin-top:6px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+  header .sub b{color:var(--ink);}
+
+  .layout{
+    display:flex;
+    align-items:flex-start;
+    min-height:calc(100vh - 96px);
+  }
+
+  /* ---------- LEFT: AGENDA ---------- */
+  .agenda{
+    width:44%;
+    min-width:360px;
+    padding:24px 20px 60px 32px;
+    overflow-y:auto;
+    max-height:calc(100vh - 96px);
+  }
+
+  .day-card{
+    background:var(--card);
+    border-radius:14px;
+    margin-bottom:22px;
+    box-shadow:0 1px 3px rgba(30,43,46,0.08);
+    overflow:hidden;
+    border:1px solid var(--line);
+    transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .day-card.dimmed{opacity:.38;}
+  .day-card.active{box-shadow:0 4px 14px rgba(30,43,46,0.16); transform:translateY(-1px);}
+
+  .day-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 18px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .day-card[data-day="1"] .day-head{background:var(--day1-soft);}
+  .day-card[data-day="2"] .day-head{background:var(--day2-soft);}
+  .day-card[data-day="3"] .day-head{background:var(--day3-soft);}
+
+  .day-dot{
+    width:13px;height:13px;border-radius:50%;flex-shrink:0;
+  }
+  .day-card[data-day="1"] .day-dot{background:var(--day1);}
+  .day-card[data-day="2"] .day-dot{background:var(--day2);}
+  .day-card[data-day="3"] .day-dot{background:var(--day3);}
+
+  .day-title{font-size:17px;font-weight:700;}
+  .day-date{font-size:12.5px;color:var(--ink-soft);margin-left:auto;font-family:'Nanum Myeongjo',serif;}
+
+  .day-body{padding:6px 18px 16px;}
+
+  .item{
+    display:flex;
+    gap:14px;
+    padding:9px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .item:last-child{border-bottom:none;}
+
+  .time{
+    width:56px;
+    flex-shrink:0;
+    font-variant-numeric:tabular-nums;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    padding-top:2px;
+    font-weight:600;
+  }
+  .item-body .place{
+    font-size:14.5px;
+    font-weight:700;
+  }
+  .item-body .region{
+    font-size:11.5px;
+    font-weight:500;
+    color:#fff;
+    padding:1px 7px;
+    border-radius:20px;
+    margin-left:6px;
+    display:inline-block;
+    vertical-align:middle;
+  }
+  .day-card[data-day="1"] .region{background:var(--day1);}
+  .day-card[data-day="2"] .region{background:var(--day2);}
+  .day-card[data-day="3"] .region{background:var(--day3);}
+
+  .item-body .note{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .item-body .note.warn{color:#a45625; font-weight:600;}
+
+  .footnote{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    padding:10px 32px 30px;
+    border-top:1px solid var(--line);
+    margin-top:6px;
+  }
+
+  /* ---------- RIGHT: MAP ---------- */
+  .map-pane{
+    width:56%;
+    position:sticky;
+    top:0;
+    padding:24px 32px 24px 12px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .map-card{
+    background:var(--sea);
+    border-radius:18px;
+    padding:18px 18px 14px;
+    width:100%;
+    box-shadow:0 8px 24px rgba(18,65,74,0.25);
+  }
+  .map-card h2{
+    color:#EAF2EF;
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:2px;
+  }
+  .map-card .map-sub{
+    color:#9FC4C2;
+    font-size:11.5px;
+    margin-bottom:10px;
+  }
+
+  svg{width:100%;height:auto;display:block;}
+
+  .legend{
+    display:flex;
+    gap:18px;
+    margin-top:10px;
+    flex-wrap:wrap;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:12.5px;
+    color:#EAF2EF;
+    cursor:pointer;
+    padding:5px 10px;
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,0.15);
+    transition:background .15s ease;
+  }
+  .legend-item:hover{background:rgba(255,255,255,0.08);}
+  .legend-item.active{background:rgba(255,255,255,0.14);}
+  .legend-swatch{width:22px;height:0;border-top-width:3px;border-top-style:solid;}
+  .legend-item[data-day="1"] .legend-swatch{border-color:var(--day1);}
+  .legend-item[data-day="2"] .legend-swatch{border-color:var(--day2); border-top-style:dashed;}
+  .legend-item[data-day="3"] .legend-swatch{border-color:var(--day3); border-top-style:dotted;}
+
+  .reset-btn{
+    margin-left:auto;
+    background:none;
+    border:1px solid rgba(255,255,255,0.25);
+    color:#EAF2EF;
+    font-size:12px;
+    padding:5px 12px;
+    border-radius:20px;
+    cursor:pointer;
+  }
+  .reset-btn:hover{background:rgba(255,255,255,0.08);}
+
+  .map-note{
+    color:#7FA6A2;
+    font-size:10.5px;
+    margin-top:10px;
+    text-align:right;
+  }
+
+  @media (max-width:880px){
+    .layout{flex-direction:column;}
+    .agenda,.map-pane{width:100%; max-height:none;}
+    .map-pane{position:relative; padding:20px 18px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>남해 가족여행 · 2박 3일</h1>
+  <div class="sub">아난티 남해 숙박 · 6세·9세 아이 동반 · <b>폭염 대비, 낮 시간대(11~16시) 실내 휴식 원칙</b></div>
+</header>
+
+<div class="layout">
+
+  <!-- ================= LEFT: AGENDA ================= -->
+  <div class="agenda">
+
+    <div class="day-card" data-day="1">
+      <div class="day-head">
+        <div class="day-dot"></div>
+        <div class="day-title">1일차 · 도착 &amp; 다랭이마을 &amp; 독일마을(노을)</div>
+        <div class="day-date">8/3 월</div>
+      </div>
+      <div class="day-body">
+        <div class="item"><div class="time">오전</div><div class="item-body"><span class="place">남해대교 입도</span><span class="region">남해읍</span><div class="note">이동 중 <b>행복베이커리</b>에서 2일차 아침용 빵 구입</div></div></div>
+        <div class="item"><div class="time">12:30</div><div class="item-body"><span class="place">다랭이맛집</span><span class="region">남면</span><div class="note">점심, 해산물 위주</div></div></div>
+        <div class="item"><div class="time">13:30</div><div class="item-body"><span class="place">다랭이마을</span><span class="region">남면</span><div class="note">산책 30분 내외 (볕 강하니 짧게)</div></div></div>
+        <div class="item"><div class="time">14:30</div><div class="item-body"><span class="place">아난티 남해 체크인</span><span class="region">남면</span></div></div>
+        <div class="item"><div class="time">15:00</div><div class="item-body"><span class="place">객실 휴식 / 낮잠</span><span class="region">남면</span><div class="note warn">폭염 시간대(~17:00) — 저녁 외출 대비 체력 비축</div></div></div>
+        <div class="item"><div class="time">17:00</div><div class="item-body"><span class="place">남해독일마을 이동</span><span class="region">삼동면</span><div class="note">편도 약 30~40분</div></div></div>
+        <div class="item"><div class="time">17:40</div><div class="item-body"><span class="place">독일마을 산책</span><span class="region">삼동면</span><div class="note">해질녘, 노을 포인트</div></div></div>
+        <div class="item"><div class="time">19:00</div><div class="item-body"><span class="place">독일마을 내 식당 저녁</span><span class="region">삼동면</span></div></div>
+        <div class="item"><div class="time">20:40</div><div class="item-body"><span class="place">아난티 복귀</span><span class="region">남면</span></div></div>
+      </div>
+    </div>
+
+    <div class="day-card" data-day="2">
+      <div class="day-head">
+        <div class="day-dot"></div>
+        <div class="day-title">2일차 · 보리암 &amp; 상주 &amp; 미조</div>
+        <div class="day-date">8/4 화</div>
+      </div>
+      <div class="day-body">
+        <div class="item"><div class="time">07:00</div><div class="item-body"><span class="place">기상, 전날 산 빵으로 아침</span><span class="region">남면</span></div></div>
+        <div class="item"><div class="time">08:00</div><div class="item-body"><span class="place">보리암</span><span class="region">상주면</span><div class="note">금산, 셔틀버스/케이블카로 도보 최소화</div></div></div>
+        <div class="item"><div class="time">10:00</div><div class="item-body"><span class="place">상주은모래비치</span><span class="region">상주면</span></div></div>
+        <div class="item"><div class="time">10:30</div><div class="item-body"><span class="place">비치스커피</span><span class="region">상주면</span><div class="note">해변 바로 옆, 로스터리 카페 휴식</div></div></div>
+        <div class="item"><div class="time">12:00</div><div class="item-body"><span class="place">철따라맛따라 남해어장횟집</span><span class="region">상주면</span><div class="note">회·물회·매운탕·멍게덮밥</div></div></div>
+        <div class="item"><div class="time">13:00</div><div class="item-body"><span class="place">아난티 복귀, 실내 휴식/수영장</span><span class="region">남면</span><div class="note warn">폭염 시간대(~16:00)</div></div></div>
+        <div class="item"><div class="time">17:00</div><div class="item-body"><span class="place">미조갈매기</span><span class="region">미조면</span><div class="note">장어구이 저녁, 마지막 주문 18:30 전 도착</div></div></div>
+        <div class="item"><div class="time">18:00</div><div class="item-body"><span class="place">설리 스카이워크</span><span class="region">미조면</span><div class="note">저녁 먹고 해질녘 방문</div></div></div>
+        <div class="item"><div class="time">19:00</div><div class="item-body"><span class="place">아난티 복귀</span><span class="region">남면</span><div class="note">유서방 회 떠가시다 포장은 그날 컨디션 보고 선택</div></div></div>
+      </div>
+    </div>
+
+    <div class="day-card" data-day="3">
+      <div class="day-head">
+        <div class="day-dot"></div>
+        <div class="day-title">3일차 · 독일마을 권역 &amp; 체크아웃</div>
+        <div class="day-date">8/5 수</div>
+      </div>
+      <div class="day-body">
+        <div class="item"><div class="time">07:00</div><div class="item-body"><span class="place">난향</span><span class="region">이동면</span><div class="note">황태칼국수 아침, 웨이팅 피하려면 일찍</div></div></div>
+        <div class="item"><div class="time">09:30</div><div class="item-body"><span class="place">전도갯벌체험장</span><span class="region">삼동면</span><div class="note warn">물때표 확인 필수 (간조 시간대에 맞출 것)</div></div></div>
+        <div class="item"><div class="time">11:00</div><div class="item-body"><span class="place">유즈노모레</span><span class="region">삼동면</span><div class="note">불가리안 카페, 실내 휴식</div></div></div>
+        <div class="item"><div class="time">12:30</div><div class="item-body"><span class="place">우리식당</span><span class="region">삼동면</span><div class="note">멸치쌈밥, 40년 전통</div></div></div>
+        <div class="item"><div class="time">14:00</div><div class="item-body"><span class="place">귀가 이동 시작</span><span class="region">남해대교</span></div></div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      ※ 날짜는 "다음주 월~수" 기준으로 8/3(월)~8/5(수)로 표기했어요. 실제 날짜가 다르면 요일만 참고해주세요.<br>
+      ※ 폭염특보 발효 시 2일차 보리암 등 야외 일정은 과감히 줄이는 걸 추천해요.
+    </div>
+
+  </div>
+
+  <!-- ================= RIGHT: MAP ================= -->
+  <div class="map-pane">
+    <div class="map-card">
+      <h2>일자별 이동 동선</h2>
+      <div class="map-sub">남해군 개략도 · 색을 눌러 해당 일차 동선만 보기</div>
+
+      <svg viewBox="0 0 800 620" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#12414A"/>
+            <stop offset="100%" stop-color="#0B2E36"/>
+          </linearGradient>
+
+          <marker id="arrow1" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#E0872B"/>
+          </marker>
+          <marker id="arrow2" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#1D7A7A"/>
+          </marker>
+          <marker id="arrow3" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#6B8E4E"/>
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="800" height="620" fill="url(#seaGrad)"/>
+
+        <!-- gentle wave texture -->
+        <g stroke="#1E5C64" stroke-width="1.4" fill="none" opacity="0.5">
+          <path d="M0,40 Q40,30 80,40 T160,40 T240,40 T320,40 T400,40 T480,40 T560,40 T640,40 T720,40 T800,40"/>
+          <path d="M0,580 Q40,570 80,580 T160,580 T240,580 T320,580 T400,580 T480,580 T560,580 T640,580 T720,580 T800,580"/>
+        </g>
+
+        <!-- schematic island -->
+        <path d="M120,90 C220,45 380,55 480,95 C600,115 690,165 705,235
+                 C722,300 662,340 622,300 C650,362 600,425 560,405
+                 C580,462 522,542 462,562 C420,600 362,592 342,542
+                 C302,572 244,562 224,512 C164,522 122,472 142,422
+                 C92,402 72,342 102,300 C72,262 82,202 132,172
+                 C92,142 92,102 120,90 Z"
+              fill="#DCD3B0" stroke="#8B7355" stroke-width="2"/>
+
+        <!-- region labels -->
+        <g font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" fill="#2B2318">
+          <text x="300" y="120">남해읍</text>
+          <text x="330" y="245">이동면</text>
+          <text x="555" y="215">삼동면</text>
+          <text x="195" y="405">남면(아난티)</text>
+          <text x="355" y="470">상주면</text>
+          <text x="455" y="510">미조면</text>
+          <text x="70" y="88" font-size="11" fill="#3B4F52">남해대교</text>
+        </g>
+
+        <!-- ===== DAY 1 ROUTE (amber, solid) ===== -->
+        <g class="route" data-day="1" fill="none" stroke="#E0872B" stroke-width="3.5" stroke-linecap="round">
+          <path d="M150,100 Q220,90 300,150" marker-end="url(#arrow1)"/>
+          <path d="M300,150 Q200,290 260,430" marker-end="url(#arrow1)"/>
+          <path d="M260,430 Q410,280 560,240" marker-end="url(#arrow1)"/>
+          <path d="M560,240 Q430,350 260,430" marker-end="url(#arrow1)" stroke-dasharray="1,9"/>
+        </g>
+
+        <!-- ===== DAY 2 ROUTE (teal, dashed) ===== -->
+        <g class="route" data-day="2" fill="none" stroke="#1D7A7A" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="10,6">
+          <path d="M260,430 Q270,460 350,480" marker-end="url(#arrow2)"/>
+          <path d="M350,480 Q320,410 260,430" marker-end="url(#arrow2)"/>
+          <path d="M260,430 Q300,500 450,520" marker-end="url(#arrow2)"/>
+          <path d="M450,520 Q380,460 260,430" marker-end="url(#arrow2)"/>
+        </g>
+
+        <!-- ===== DAY 3 ROUTE (green, dotted) ===== -->
+        <g class="route" data-day="3" fill="none" stroke="#6B8E4E" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2,8">
+          <path d="M260,430 Q250,340 330,270" marker-end="url(#arrow3)"/>
+          <path d="M330,270 Q450,220 560,240" marker-end="url(#arrow3)"/>
+          <path d="M560,240 Q380,130 150,100" marker-end="url(#arrow3)"/>
+        </g>
+
+        <!-- region nodes (drawn above routes) -->
+        <g>
+          <circle cx="150" cy="100" r="6" fill="#EAF2EF" stroke="#12414A" stroke-width="2"/>
+          <circle cx="300" cy="150" r="7" fill="#EAF2EF" stroke="#12414A" stroke-width="2"/>
+          <circle cx="330" cy="270" r="7" fill="#EAF2EF" stroke="#12414A" stroke-width="2"/>
+          <circle cx="560" cy="240" r="7" fill="#EAF2EF" stroke="#12414A" stroke-width="2"/>
+          <circle cx="350" cy="480" r="7" fill="#EAF2EF" stroke="#12414A" stroke-width="2"/>
+          <circle cx="450" cy="520" r="7" fill="#EAF2EF" stroke="#12414A" stroke-width="2"/>
+          <!-- Ananti hub, bigger -->
+          <circle cx="260" cy="430" r="10" fill="#E85D4E" stroke="#EAF2EF" stroke-width="2.5"/>
+          <text x="260" y="434" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="700">숙소</text>
+        </g>
+      </svg>
+
+      <div class="legend">
+        <div class="legend-item active" data-day="1"><span class="legend-swatch"></span>1일차</div>
+        <div class="legend-item active" data-day="2"><span class="legend-swatch"></span>2일차</div>
+        <div class="legend-item active" data-day="3"><span class="legend-swatch"></span>3일차</div>
+        <button class="reset-btn" id="resetBtn">전체 보기</button>
+      </div>
+      <div class="map-note">※ 실제 축척·도로가 아닌 개략적 위치 기준 참고용 지도입니다.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const legendItems = document.querySelectorAll('.legend-item');
+  const dayCards = document.querySelectorAll('.day-card');
+  const routes = document.querySelectorAll('.route');
+  const resetBtn = document.getElementById('resetBtn');
+
+  function showAll(){
+    routes.forEach(r => r.style.opacity = 1);
+    dayCards.forEach(c => c.classList.remove('dimmed','active'));
+    legendItems.forEach(l => l.classList.add('active'));
+  }
+
+  function focusDay(day){
+    routes.forEach(r => r.style.opacity = (r.dataset.day === day) ? 1 : 0.12);
+    dayCards.forEach(c => {
+      if(c.dataset.day === day){ c.classList.remove('dimmed'); c.classList.add('active'); }
+      else { c.classList.add('dimmed'); c.classList.remove('active'); }
+    });
+    legendItems.forEach(l => l.classList.toggle('active', l.dataset.day === day));
+  }
+
+  legendItems.forEach(item=>{
+    item.addEventListener('click', ()=> focusDay(item.dataset.day));
+  });
+
+  dayCards.forEach(card=>{
+    card.querySelector('.day-head').addEventListener('click', ()=> focusDay(card.dataset.day));
+  });
+
+  resetBtn.addEventListener('click', showAll);
+</script>
+
+</body>
+</html>
